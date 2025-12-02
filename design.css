@@ -1,0 +1,116 @@
+body{
+    margin: 0;
+    padding: 0;
+}
+
+/* --- GLOBAL RESET --- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Poppins", sans-serif;
+  background: #0a0f1a; /* deep dark blue/black */
+  color: #e6ecff;
+  min-height: 100vh;
+}
+
+/* --- HEADER / NAVBAR --- */
+header {
+  background: #0d1627;
+  padding: 15px 40px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+}
+
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+nav h1 {
+  color: #4da3ff;
+  font-size: 1.8rem;
+  font-weight: 600;
+}
+
+nav ul {
+  list-style: none;
+  display: flex;
+  gap: 20px;
+}
+
+nav li {
+  cursor: pointer;
+  color: #c2d4ff;
+  transition: 0.2s;
+  font-size: 0.95rem;
+}
+
+nav li:hover {
+  color: #4da3ff;
+}
+
+/* --- MAIN PRODUCT SECTION --- */
+main {
+  padding: 40px;
+  display: flex;
+  justify-content: center;
+}
+
+.product-card {
+  background: #101b30;
+  padding: 25px;
+  border-radius: 15px;
+  width: 850px;
+  display: flex;
+  gap: 25px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+}
+
+.product-card img {
+  width: 300px;
+  height: 300px;
+  border-radius: 12px;
+  background: #1a2740; /* if no image */
+  border: 2px solid #264d73;
+  object-fit: cover;
+}
+
+.product-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.product-text h2 {
+  color: #4da3ff;
+  margin-bottom: 10px;
+  font-size: 1.8rem;
+}
+
+.product-text p {
+  color: #ccd9ff;
+  margin-bottom: 20px;
+  line-height: 1.5rem;
+}
+
+/* --- BUTTON STYLE --- */
+.buy-btn {
+  width: fit-content;
+  background: #4da3ff;
+  color: #0a0f1a;
+  padding: 12px 25px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.buy-btn:hover {
+  background: #74b8ff;
+}

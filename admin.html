@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Admin Panel</title>
+<style>
+  body { background:#0a0f1a; color:white; font-family:Poppins; padding:20px; }
+  h1 { color:#4da3ff; }
+
+  input, select {
+    width:100%; padding:12px; margin:8px 0; 
+    background:#13203a; border:none; color:white; border-radius:8px;
+  }
+
+  button {
+    background:#4da3ff; border:none; padding:10px 16px; cursor:pointer;
+    color:#000; border-radius:6px; margin-top:8px;
+  }
+
+  .clear-btn {
+    background:#ff4d4d;
+    color:white;
+    margin-left:10px;
+  }
+
+  table { width:100%; margin-top:20px; border-collapse:collapse; }
+  td, th { padding:10px; border-bottom:1px solid #264d73; }
+  img { width:80px; border-radius:6px; }
+
+  #preview {
+    width:120px;
+    height:120px;
+    object-fit:cover;
+    border-radius:8px;
+    margin-top:10px;
+    display:none;
+  }
+
+  #search {
+    width:250px;
+    margin-top:20px;
+  }
+</style>
+</head>
+<body>
+
+<h1>Admin Panel – Manage Products</h1>
+
+<h3>Add / Edit Product</h3>
+
+<!-- All inputs have name attributes now -->
+<input id="name" name="name" placeholder="Name">
+<input id="price" name="price" placeholder="Price" type="number">
+<input id="description" name="description" placeholder="Description">
+
+<select id="category" name="category">
+  <option value="foods">Foods</option>
+  <option value="cards">Cards</option>
+  <option value="items">Items</option>
+  <option value="other">Other</option>
+</select>
+
+<input id="image" name="image" type="file" onchange="previewImage()">
+<img id="preview">
+
+<button onclick="addProduct()">Save</button>
+<button class="clear-btn" onclick="clearForm()">Clear</button>
+
+<input id="search" placeholder="Search product..." oninput="search()">
+
+<h2>Products</h2>
+<table id="prodTable"></table>
+
+<script>
+let editingId = null;
+let allProducts = [];
+
+// ------------------ LOAD PRODUCTS ------------------
+async function load() {
+  const res = await fetch("/api/products");
+  allProducts = await res.json();
+  render(allProducts);
+}
+
+// ------------------ IMAGE PREVIEW ------------------
+function previewImage() {
+  const imageInput = document.getElementById("image");
+  const preview = document.getElementById("preview");
+
+  const file = imageInput.files[0];
+  if (!file) {
+    preview.style.display = "none";
+    return;
+  }
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = "block";
+}
+
+// ------------------ CLEAR FORM ------------------
+function clearForm() {
+  document.getElementById("name").value = "";
+  document.getElementById("price").value = "";
+  document.getElementById("description").value = "";
+  document.getElementById("category").value = "foods";
+  document.getElementById("image").value = "";
+  document.getElementById("preview").style.display = "none";
+  editingId = null;
+}
+
+// ------------------ SEARCH ------------------
+function search() {
+  const query = document.getElementById("search").value.toLowerCase();
+  const results = allProducts.filter(p =>
+    (p.name && p.name.toLowerCase().includes(query)) ||
+    (p.description && p.description.toLowerCase().includes(query)) ||
+    (p.category && p.category.toLowerCase().includes(query))
+  );
+  render(results);
+}
+
+// ------------------ RENDER TABLE ------------------
+function render(list) {
+  const table = document.getElementById("prodTable");
+
+  let html = `
+    <tr>
+      <th>Image</th><th>Name</th><th>Price</th><th>Category</th><th>Actions</th>
+    </tr>
+  `;
+
+  list.forEach(p => {
+    html += `
+    <tr>
+      <td><img src="/uploads/${p.image || ''}" /></td>
+      <td>${p.name || "Unnamed Product"}</td>
+      <td>₱${p.price || 0}</td>
+      <td>${p.category || "Other"}</td>
+      <td>
+        <button onclick="edit('${p._id}')">Edit</button>
+        <button onclick="del('${p._id}')">Delete</button>
+      </td>
+    </tr>
+    `;
+  });
+
+  table.innerHTML = html;
+}
+
+// ------------------ ADD OR UPDATE PRODUCT ------------------
+async function addProduct() {
+  const nameInput = document.getElementById("name");
+  const priceInput = document.getElementById("price");
+  const descriptionInput = document.getElementById("description");
+  const categoryInput = document.getElementById("category");
+  const imageInput = document.getElementById("image");
+
+  if (!nameInput.value || !priceInput.value) {
+    alert("Name and price are required!");
+    return;
+  }
+
+  const form = new FormData();
+  form.append("name", nameInput.value);
+  form.append("price", priceInput.value);
+  form.append("description", descriptionInput.value);
+  form.append("category", categoryInput.value);
+  if (imageInput.files[0]) form.append("image", imageInput.files[0]);
+
+  let url = "/api/products";
+  let method = "POST";
+
+  if (editingId) {
+    url += "/" + editingId;
+    method = "PUT";
+  }
+
+  await fetch(url, { method, body: form });
+
+  editingId = null;
+  clearForm();
+  load();
+}
+
+// ------------------ EDIT PRODUCT ------------------
+async function edit(id) {
+  const p = allProducts.find(x => x._id === id);
+  if (!p) return;
+
+  document.getElementById("name").value = p.name;
+  document.getElementById("price").value = p.price;
+  document.getElementById("description").value = p.description || "";
+  document.getElementById("category").value = p.category || "foods";
+
+  const preview = document.getElementById("preview");
+  preview.src = "/uploads/" + (p.image || "");
+  preview.style.display = p.image ? "block" : "none";
+
+  editingId = id;
+}
+
+// ------------------ DELETE PRODUCT ------------------
+async function del(id) {
+  if (!confirm("Delete?")) return;
+  await fetch("/api/products/" + id, { method: "DELETE" });
+  load();
+}
+
+// Initial load
+load();
+</script>
+
+</body>
+</html>
