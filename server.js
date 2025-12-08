@@ -4,6 +4,7 @@ const cors = require("cors");
 const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
+require("dotenv").config();
 
 const Product = require("./models/product");
 
@@ -28,7 +29,7 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 
 // MongoDB Atlas connection
-mongoose.connect("mongodb+srv://ron1:rondb_user@ronshi.30ipur5.mongodb.net/products?retryWrites=true&w=majority&appName=Ronshi", {
+mongoose.connect(process.env.MONGO_URI, {
   useNewUrlParser: true,
   useUnifiedTopology: true
 })
@@ -115,8 +116,9 @@ app.delete("/api/products/:id", async (req, res) => {
 
 
 // START SERVER
-app.listen(3020, () => {
-  console.log("Server running on http://localhost:3020");
+const port = process.env.PORT || 3020;
+app.listen(port, () => {
+  console.log("Server running on port " + port);
 });
 
 
