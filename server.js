@@ -14,7 +14,7 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Serve HTML files (index.html, admin.html, etc.)
+// Serve HTML files
 app.use(express.static(path.join(__dirname)));
 
 // Serve uploaded images
@@ -27,18 +27,18 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage });
 
-// MongoDB connection
-mongoose.connect("mongodb://127.0.0.1:27017/products", {
+// MongoDB Atlas connection
+mongoose.connect("mongodb+srv://ron1:rondb_user@ronshi.30ipur5.mongodb.net/products?retryWrites=true&w=majority&appName=Ronshi", {
   useNewUrlParser: true,
   useUnifiedTopology: true
 })
-.then(() => console.log("MongoDB connected"))
-.catch(err => console.log(err));
+.then(() => console.log("Connected to MongoDB Atlas"))
+.catch(err => console.log("MongoDB Connection Error:", err));
 
 
 // ---------------- ROUTES ----------------
 
-// Load index.html when opening localhost:3020
+// Load index.html
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "index.html"));
 });
@@ -118,4 +118,5 @@ app.delete("/api/products/:id", async (req, res) => {
 app.listen(3020, () => {
   console.log("Server running on http://localhost:3020");
 });
+
 
